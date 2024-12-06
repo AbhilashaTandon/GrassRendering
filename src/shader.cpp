@@ -1,3 +1,4 @@
+#include "error.h"
 #include "shader.h"
 
 #include <fstream>
@@ -20,16 +21,16 @@ Shader::Shader(const std::string file_path, const GLenum shader_type)
     std::ifstream ifs(file_path);
     std::string code((std::istreambuf_iterator<char>(ifs)), (std::istreambuf_iterator<char>()));
     const char *code_c_str = code.c_str();
-    glShaderSource(this->m_RendererID, 1, &code_c_str, NULL);
-    glCompileShader(this->m_RendererID);
+    GLCheckError(glShaderSource(this->m_RendererID, 1, &code_c_str, NULL));
+    GLCheckError(glCompileShader(this->m_RendererID));
 
     // if shader compilation error
     int success;
     char infoLog[512];
-    glGetShaderiv(this->m_RendererID, GL_COMPILE_STATUS, &success);
+    GLCheckError(glGetShaderiv(this->m_RendererID, GL_COMPILE_STATUS, &success));
     if (!success)
     {
-        glGetShaderInfoLog(this->m_RendererID, 512, NULL, infoLog);
+        GLCheckError(glGetShaderInfoLog(this->m_RendererID, 512, NULL, infoLog));
         throw std::runtime_error("Error: Shader compilation failed\n");
         std::cerr << infoLog << std::endl;
     }
@@ -39,22 +40,22 @@ unsigned int link_shaders(unsigned int vertex_shader, unsigned int fragment_shad
 {
     unsigned int shader_program = glCreateProgram();
 
-    glAttachShader(shader_program, vertex_shader);
-    glAttachShader(shader_program, fragment_shader);
-    glLinkProgram(shader_program);
+    GLCheckError(glAttachShader(shader_program, vertex_shader));
+    GLCheckError(glAttachShader(shader_program, fragment_shader));
+    GLCheckError(glLinkProgram(shader_program));
 
     int success;
     char infoLog[512];
-    glGetProgramiv(shader_program, GL_LINK_STATUS, &success);
+    GLCheckError(glGetProgramiv(shader_program, GL_LINK_STATUS, &success));
     if (!success)
     {
-        glGetProgramInfoLog(shader_program, 512, NULL, infoLog);
+        GLCheckError(glGetProgramInfoLog(shader_program, 512, NULL, infoLog));
         throw std::runtime_error("Error: shader linking failed\n");
         std::cerr << infoLog << std::endl;
     }
 
-    glUseProgram(shader_program);
-    glDeleteShader(vertex_shader);
-    glDeleteShader(fragment_shader);
+    GLCheckError(glUseProgram(shader_program));
+    GLCheckError(glDeleteShader(vertex_shader));
+    GLCheckError(glDeleteShader(fragment_shader));
     return shader_program;
 }

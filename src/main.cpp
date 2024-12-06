@@ -1,6 +1,8 @@
 #include "render.h"
 #include "shader.h"
 #include "vertex_buffer.h"
+#include "index_buffer.h"
+#include "error.h"
 
 #include <iostream>
 
@@ -40,18 +42,27 @@ int main()
     }
 
     float vertices[] = {
-        -0.5f, -0.5f, 0.0f,
-        0.5f, -0.5f, 0.0f,
-        0.0f, 0.5f, 0.0f};
+        0.5f, 0.5f, 0.0f,   // top right
+        0.5f, -0.5f, 0.0f,  // bottom right
+        -0.5f, -0.5f, 0.0f, // bottom left
+        -0.5f, 0.5f, 0.0f   // top left
+    };
+    unsigned int indices[] = {
+        // note that we start from 0!
+        0, 1, 3, // first triangle
+        1, 2, 3  // second triangle
+    };
 
     unsigned int vao;
-    glGenVertexArrays(1, &vao);
-    glBindVertexArray(vao);
+    GLCheckError(glGenVertexArrays(1, &vao));
+    GLCheckError(glBindVertexArray(vao));
 
     VertexBuffer vb(vertices, 12 * sizeof(vertices[0]));
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
-    glEnableVertexAttribArray(0);
+    GLCheckError(glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0));
+    GLCheckError(glEnableVertexAttribArray(0));
+
+    IndexBuffer ib = IndexBuffer(indices, 6);
 
     Shader vertex_shader = Shader("../res/shaders/shader.vert", GL_VERTEX_SHADER);
     Shader fragment_shader = Shader("../res/shaders/shader.frag", GL_FRAGMENT_SHADER);
@@ -63,14 +74,14 @@ int main()
     {
         processInput(window);
 
-        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
+        GLCheckError(glClearColor(0.2f, 0.3f, 0.3f, 1.0f));
+        GLCheckError(glClear(GL_COLOR_BUFFER_BIT));
 
         // put rendering commands here
 
-        glUseProgram(shader_program);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        GLCheckError(glUseProgram(shader_program));
 
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
         // end of rendering
         glfwSwapBuffers(window);
         glfwPollEvents();
@@ -90,5 +101,5 @@ void processInput(GLFWwindow *window)
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height)
 {
-    glViewport(0, 0, width, height);
+    GLCheckError(glViewport(0, 0, width, height));
 }
