@@ -7,41 +7,50 @@
 #include <stdexcept>
 #include <string>
 
-Shader::Shader(const std::string file_path, const GLenum shader_type)
+void bind_shader(const char *file_path, unsigned int shader_id)
 {
-    if (shader_type != GL_FRAGMENT_SHADER && shader_type != GL_VERTEX_SHADER)
-    // eventually add support for other kinds of shaders
-    {
-        throw std::invalid_argument("shader type must be fragment or vertex, received: ");
-        std::cerr << shader_type << '\n';
-    }
+    std::ifstream file;
 
-    // create and set up shader in OpenGL
-    this->m_RendererID = glCreateShader(shader_type);
-    std::ifstream ifs(file_path);
-    std::string code((std::istreambuf_iterator<char>(ifs)), (std::istreambuf_iterator<char>()));
+    file.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+    // so exceptions will be thrown
+    file.open(file_path);
+
+    std::string code((std::istreambuf_iterator<char>(file)), (std::istreambuf_iterator<char>()));
+
     const char *code_c_str = code.c_str();
-    GLCheckError(glShaderSource(this->m_RendererID, 1, &code_c_str, NULL));
-    GLCheckError(glCompileShader(this->m_RendererID));
 
-    // if shader compilation error
+    GLCheckError(glShaderSource(shader_id, 1, &code_c_str, NULL));
+
+    GLCheckError(glCompileShader(shader_id));
+
+    shader_compilation_error(shader_id);
+}
+
+void shader_compilation_error(unsigned int shader_id)
+{
     int success;
     char infoLog[512];
-    GLCheckError(glGetShaderiv(this->m_RendererID, GL_COMPILE_STATUS, &success));
+    GLCheckError(glGetShaderiv(shader_id, GL_COMPILE_STATUS, &success));
     if (!success)
     {
-        GLCheckError(glGetShaderInfoLog(this->m_RendererID, 512, NULL, infoLog));
+        GLCheckError(glGetShaderInfoLog(shader_id, 512, NULL, infoLog));
         throw std::runtime_error("Error: Shader compilation failed\n");
         std::cerr << infoLog << std::endl;
     }
 }
 
-unsigned int link_shaders(unsigned int vertex_shader, unsigned int fragment_shader)
+Shader::Shader(const char *vert_path, const char *frag_path)
 {
+    unsigned int vert_shader = glCreateShader(GL_VERTEX_SHADER);
+    unsigned int frag_shader = glCreateShader(GL_FRAGMENT_SHADER);
+
+    bind_shader(vert_path, vert_shader);
+    bind_shader(frag_path, frag_shader);
+
     unsigned int shader_program = glCreateProgram();
 
-    GLCheckError(glAttachShader(shader_program, vertex_shader));
-    GLCheckError(glAttachShader(shader_program, fragment_shader));
+    GLCheckError(glAttachShader(shader_program, vert_shader));
+    GLCheckError(glAttachShader(shader_program, frag_shader));
     GLCheckError(glLinkProgram(shader_program));
 
     int success;
@@ -55,7 +64,7 @@ unsigned int link_shaders(unsigned int vertex_shader, unsigned int fragment_shad
     }
 
     GLCheckError(glUseProgram(shader_program));
-    GLCheckError(glDeleteShader(vertex_shader));
-    GLCheckError(glDeleteShader(fragment_shader));
-    return shader_program;
+    GLCheckError(glDeleteShader(vert_shader));
+    GLCheckError(glDeleteShader(frag_shader));
+    this->programID = shader_program;
 }

@@ -37,7 +37,7 @@ bool GLLogError(const char *function, const char *file, unsigned int line)
     {
         std::cerr << "[OpenGL Error]: "
                   << error << " (" << std::hex << error << " " << GLErrorCodeToName(error) << ") "
-                  << function << " " << file << ": Line " << line;
+                  << function << " " << file << ": Line " << std::dec << line;
         std::cerr << std::endl;
         error_happened = true;
     }

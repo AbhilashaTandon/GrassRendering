@@ -6,11 +6,13 @@
 class Shader
 {
 public:
-    Shader(std::string file_path, GLenum shaderType);
-    inline unsigned int get_id() { return m_RendererID; }
+    Shader(const char *vert_path, const char *frag_path);
+    inline unsigned int get_id() { return programID; }
 
 private:
-    unsigned int m_RendererID;
+    unsigned int programID;
 };
 
-unsigned int link_shaders(unsigned int vertex_shader, unsigned int fragment_shader);
+void bind_shader(const char *file_path, unsigned int shader_id);
+
+void shader_compilation_error(unsigned int shader_id);

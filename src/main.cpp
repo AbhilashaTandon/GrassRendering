@@ -1,4 +1,3 @@
-#include "render.h"
 #include "shader.h"
 #include "vertex_buffer.h"
 #include "index_buffer.h"
@@ -64,11 +63,9 @@ int main()
 
     IndexBuffer ib = IndexBuffer(indices, 6);
 
-    Shader vertex_shader = Shader("../res/shaders/shader.vert", GL_VERTEX_SHADER);
-    Shader fragment_shader = Shader("../res/shaders/shader.frag", GL_FRAGMENT_SHADER);
+    Shader shader_program = Shader("../res/shaders/shader.vert", "../res/shaders/shader.frag");
 
-    // dont use shader ids after this, we delete them in this method
-    unsigned int shader_program = link_shaders(vertex_shader.get_id(), fragment_shader.get_id());
+    GLCheckError(glPolygonMode(GL_FRONT_AND_BACK, GL_LINE));
 
     while (!glfwWindowShouldClose(window))
     {
@@ -79,7 +76,7 @@ int main()
 
         // put rendering commands here
 
-        GLCheckError(glUseProgram(shader_program));
+        GLCheckError(glUseProgram(shader_program.get_id()));
 
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
         // end of rendering
