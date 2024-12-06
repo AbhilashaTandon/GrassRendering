@@ -1,5 +1,7 @@
-#include <glad/glad.h>
-#include <GLFW/glfw3.h>
+#include "render.h"
+#include "shader.h"
+#include "vertex_buffer.h"
+
 #include <iostream>
 
 const unsigned int SCR_WIDTH = 800;
@@ -37,15 +39,39 @@ int main()
         return -1;
     }
 
+    float vertices[] = {
+        -0.5f, -0.5f, 0.0f,
+        0.5f, -0.5f, 0.0f,
+        0.0f, 0.5f, 0.0f};
+
+    unsigned int vao;
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+
+    VertexBuffer vb(vertices, 12 * sizeof(vertices[0]));
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0);
+    glEnableVertexAttribArray(0);
+
+    Shader vertex_shader = Shader("../res/shaders/shader.vert", GL_VERTEX_SHADER);
+    Shader fragment_shader = Shader("../res/shaders/shader.frag", GL_FRAGMENT_SHADER);
+
+    // dont use shader ids after this, we delete them in this method
+    unsigned int shader_program = link_shaders(vertex_shader.get_id(), fragment_shader.get_id());
+
     while (!glfwWindowShouldClose(window))
     {
         processInput(window);
 
-        // put rendering commands here
-
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
+        // put rendering commands here
+
+        glUseProgram(shader_program);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+
+        // end of rendering
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
