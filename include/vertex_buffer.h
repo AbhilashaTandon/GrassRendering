@@ -3,7 +3,7 @@
 class VertexBuffer
 {
 private:
-    unsigned int m_RendererID;
+    unsigned int rendererID;
 
 public:
     VertexBuffer(const float *data, unsigned int size);

@@ -4,19 +4,19 @@
 
 VertexBuffer::VertexBuffer(const float *data, unsigned int size)
 {
-    GLCheckError(glGenBuffers(1, &m_RendererID));
-    GLCheckError(glBindBuffer(GL_ARRAY_BUFFER, m_RendererID));
+    GLCheckError(glGenBuffers(1, &rendererID));
+    GLCheckError(glBindBuffer(GL_ARRAY_BUFFER, rendererID));
     GLCheckError(glBufferData(GL_ARRAY_BUFFER, size, data, GL_STATIC_DRAW));
 }
 
 VertexBuffer::~VertexBuffer()
 {
-    GLCheckError(glDeleteBuffers(1, &m_RendererID));
+    GLCheckError(glDeleteBuffers(1, &rendererID));
 }
 
 const void VertexBuffer::Bind()
 {
-    GLCheckError(glBindBuffer(GL_ARRAY_BUFFER, m_RendererID));
+    GLCheckError(glBindBuffer(GL_ARRAY_BUFFER, rendererID));
 }
 
 const void VertexBuffer::Unbind()

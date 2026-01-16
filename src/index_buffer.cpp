@@ -4,20 +4,20 @@
 
 IndexBuffer::IndexBuffer(const unsigned int *data, unsigned int count)
 {
-    this->m_Count = count;
-    GLCheckError(glGenBuffers(1, &m_RendererID));
-    GLCheckError(glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_RendererID));
+    this->count = count;
+    GLCheckError(glGenBuffers(1, &rendererID));
+    GLCheckError(glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, rendererID));
     GLCheckError(glBufferData(GL_ELEMENT_ARRAY_BUFFER, count * sizeof(unsigned int), data, GL_STATIC_DRAW));
 }
 
 IndexBuffer::~IndexBuffer()
 {
-    GLCheckError(glDeleteBuffers(1, &m_RendererID));
+    GLCheckError(glDeleteBuffers(1, &rendererID));
 }
 
 const void IndexBuffer::Bind()
 {
-    GLCheckError(glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_RendererID));
+    GLCheckError(glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, rendererID));
 }
 
 const void IndexBuffer::Unbind()
