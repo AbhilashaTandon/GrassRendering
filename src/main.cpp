@@ -40,32 +40,32 @@ int main()
         return -1;
     }
 
-    float vertices[] = {
-        0.5f, 0.5f, 0.0f,   // top right
+        float vertices[] = {
         0.5f, -0.5f, 0.0f,  // bottom right
         -0.5f, -0.5f, 0.0f, // bottom left
-        -0.5f, 0.5f, 0.0f   // top left
+        0.0f, 0.5f, 0.0f    // top left
     };
     unsigned int indices[] = {
         // note that we start from 0!
-        0, 1, 3, // first triangle
-        1, 2, 3  // second triangle
+        0,
+        1,
+        2, // first triangle
     };
 
     unsigned int vao;
     GLCheckError(glGenVertexArrays(1, &vao));
     GLCheckError(glBindVertexArray(vao));
 
-    VertexBuffer vb(vertices, 12 * sizeof(vertices[0]));
+    VertexBuffer vb(vertices, 9 * sizeof(vertices[0]));
 
     GLCheckError(glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0));
     GLCheckError(glEnableVertexAttribArray(0));
 
-    IndexBuffer ib = IndexBuffer(indices, 6);
+    IndexBuffer ib = IndexBuffer(indices, 3);
 
     Shader shader_program = Shader("../res/shaders/shader.vert", "../res/shaders/shader.frag");
 
-    GLCheckError(glPolygonMode(GL_FRONT_AND_BACK, GL_LINE));
+    // GLCheckError(glPolygonMode(GL_FRONT_AND_BACK, GL_LINE));
 
     while (!glfwWindowShouldClose(window))
     {
@@ -76,7 +76,7 @@ int main()
 
         // put rendering commands here
 
-        GLCheckError(glUseProgram(shader_program.get_id()));
+        shader_program.apply();
 
         glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
         // end of rendering
