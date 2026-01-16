@@ -34,8 +34,8 @@ void shader_compilation_error(unsigned int shader_id)
     if (!success)
     {
         GLCheckError(glGetShaderInfoLog(shader_id, 512, NULL, infoLog));
-        throw std::runtime_error("Error: Shader compilation failed\n");
         std::cerr << infoLog << std::endl;
+        throw std::runtime_error("Error: Shader compilation failed\n");
     }
 }
 
@@ -59,12 +59,30 @@ Shader::Shader(const char *vert_path, const char *frag_path)
     if (!success)
     {
         GLCheckError(glGetProgramInfoLog(shader_program, 512, NULL, infoLog));
-        throw std::runtime_error("Error: shader linking failed\n");
         std::cerr << infoLog << std::endl;
+        throw std::runtime_error("Error: shader linking failed\n");
     }
 
     GLCheckError(glUseProgram(shader_program));
     GLCheckError(glDeleteShader(vert_shader));
     GLCheckError(glDeleteShader(frag_shader));
     this->programID = shader_program;
+}
+
+void Shader::setBool(const std::string &name, bool value) const
+{
+    glUniform1i(glGetUniformLocation(this->programID, name.c_str()), (int)value);
+}
+void Shader::setInt(const std::string &name, int value) const
+{
+    glUniform1i(glGetUniformLocation(this->programID, name.c_str()), value);
+}
+void Shader::setFloat(const std::string &name, float value) const
+{
+    glUniform1f(glGetUniformLocation(this->programID, name.c_str()), value);
+}
+
+void Shader::apply() const
+{
+    GLCheckError(glUseProgram(this->programID));
 }
