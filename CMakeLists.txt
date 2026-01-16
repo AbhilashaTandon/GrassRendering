@@ -8,6 +8,10 @@ find_package( OpenGL REQUIRED )
 
 include_directories( ${OPENGL_INCLUDE_DIRS} )
 
+add_subdirectory(glm/glm-master)
+# target_link_libraries(${PROJECT_NAME} glm::glm)
+# target_include_directories(${PROJECT_NAME} glm/glm-master)
+
 set( GLFW_BUILD_DOCS OFF CACHE BOOL  "GLFW lib only" )
 set( GLFW_INSTALL OFF CACHE BOOL  "GLFW lib only" )
 set( GLAD_GL "" )
