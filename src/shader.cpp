@@ -3,7 +3,6 @@
 
 #include <fstream>
 #include <iostream>
-#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -80,6 +79,11 @@ void Shader::setInt(const std::string &name, int value) const
 void Shader::setFloat(const std::string &name, float value) const
 {
     glUniform1f(glGetUniformLocation(this->programID, name.c_str()), value);
+}
+
+void Shader::setFloatMatrix4(const std::string &name, glm::f32 *value) const
+{
+    glUniformMatrix4fv(glGetUniformLocation(this->programID, name.c_str()), 1, GL_FALSE, value);
 }
 
 void Shader::apply() const
