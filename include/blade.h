@@ -5,6 +5,8 @@
 #include "error.h"
 #include "vertex_buffer.h"
 #include "index_buffer.h"
+
+// hyperparameters for grass blades
 #define NUM_QUADS_PER_BLADE 4
 #define BLADE_WIDTH .03f
 #define GRAVITY_STRENGTH .01f

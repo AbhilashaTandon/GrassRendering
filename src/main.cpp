@@ -113,6 +113,8 @@ int main()
 
 void calculate_framerate(GLfloat time_val, float &last_frame, float &moving_framerate_average, float framerate_smoothing, GLFWwindow *window)
 {
+    // we use a moving average for the framerate
+
     float current_framerate = 1.f / (time_val - last_frame);
     moving_framerate_average = moving_framerate_average * framerate_smoothing + current_framerate * (1.f - framerate_smoothing);
 

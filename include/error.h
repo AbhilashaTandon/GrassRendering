@@ -3,6 +3,7 @@
 #include <iostream>
 #include <signal.h>
 
+// evil usage of preprocessor
 #define ASSERT(x)       \
     if (!(x))           \
     {                   \

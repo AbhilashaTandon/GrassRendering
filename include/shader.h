@@ -12,6 +12,7 @@ public:
     void setInt(const std::string &name, int value) const;
     void setFloat(const std::string &name, float value) const;
     void setFloatMatrix4(const std::string &name, glm::f32 *value) const;
+    // eventually add methods like those above for every data type
     void apply() const;
 
 private:

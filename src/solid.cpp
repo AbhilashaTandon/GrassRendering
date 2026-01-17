@@ -2,14 +2,17 @@
 
 void Solid::rotate_x(float angle)
 {
+	// TODO: add this method
 }
 
 void Solid::rotate_y(float angle)
 {
+	// TODO: add this method
 }
 
 void Solid::rotate_z(float angle)
 {
+	// TODO: add this method
 }
 
 void Solid::scale(glm::vec3 size)

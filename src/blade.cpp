@@ -3,12 +3,14 @@
 
 Blade::Blade(glm::vec3 origin)
 {
+    // we generate blades through a particle system where we simulate a particle falling under the influence of gravity after being fired at an arbitrary velocity from the ground
+
     float x_vel = glm::gaussRand(0.f, .25f);
     float z_vel = glm::gaussRand(0.f, .25f);
     float y_vel = glm::gaussRand(.1f, .1f);
     this->particle_vel = glm::vec3(x_vel, y_vel, z_vel);
     glm::vec3 blade_dir = glm::normalize(glm::vec3(-z_vel, 0.f, x_vel)); // vector perpendicular to particle_vel and on ground plane. the blade width extends in this direction
-    // std::vector<glm::vec3> spine = {origin};
+
     for (float i = 0.f; i <= NUM_QUADS_PER_BLADE; i += 1.f)
     {
         glm::vec3 blade_center(origin.x + x_vel * i, origin.y + y_vel * i - GRAVITY_STRENGTH * i * i * .5, origin.z + z_vel * i);
@@ -40,7 +42,7 @@ Blade::Blade(glm::vec3 origin)
 
 void Blade::render()
 {
-
+    // TODO: add a method like this for the solid class
     unsigned int vao;
     GLCheckError(glGenVertexArrays(1, &vao));
     GLCheckError(glBindVertexArray(vao));

@@ -1,5 +1,6 @@
 #include "error.h"
 #include "gl_lib.h"
+#include <iostream>
 
 void GLClearError()
 {

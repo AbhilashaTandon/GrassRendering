@@ -22,6 +22,7 @@ struct coord_system
     glm::mat4 proj;
 };
 
+// i don't know why but it only works if the matrices are kept separate and multiplied in the vertex shader
 struct coord_system make_coord_system(float near_plane, float far_plane, glm::vec3 cameraPos, glm::vec3 cameraTarget, glm::vec3 cameraUp, float aspect_ratio)
 {
 
