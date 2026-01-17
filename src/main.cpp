@@ -51,7 +51,15 @@ int main()
         return -1;
     }
 
-    Shader shader_program = Shader("../res/shaders/shader.vert", "../res/shaders/shader.frag");
+    glEnable(GL_DEPTH_TEST);
+    glDepthMask(GL_TRUE);
+    glDepthFunc(GL_LESS);
+
+    Shader grass_shader = Shader("../res/shaders/grass.vert", "../res/shaders/grass.frag");
+
+    Shader dirt_shader = Shader("../res/shaders/dirt.vert", "../res/shaders/dirt.frag");
+
+    std::vector<Shader> shaders = {grass_shader, dirt_shader};
 
     // GLCheckError(glPolygonMode(GL_FRONT_AND_BACK, GL_LINE));
 
@@ -73,6 +81,9 @@ int main()
         }
     }
 
+    Solid ground = Solid(glm::vec3(0., 0., 0.));
+    ground.MakeSurface(10, 10, 40., 40.);
+
     while (!glfwWindowShouldClose(window))
     {
         processInput(window);
@@ -89,17 +100,18 @@ int main()
 
         calculate_framerate(time_val, last_frame, moving_framerate_average, framerate_smoothing, window);
 
-        shader_program.setFloat("time", time_val);
+        grass_shader.setFloat("time", time_val);
+        dirt_shader.setFloat("time", time_val);
 
-        calculate_perspective(time_val, aspect_ratio, shader_program);
-
-        shader_program.apply();
+        calculate_perspective(time_val, aspect_ratio, shaders);
 
         // put rendering commands here
 
+        ground.render(dirt_shader, false);
+
         for (auto blade : grass)
         {
-            blade.render();
+            blade.render(grass_shader);
         }
 
         // end of rendering
@@ -126,9 +138,12 @@ void calculate_framerate(GLfloat time_val, float &last_frame, float &moving_fram
     glfwSetWindowTitle(window, framerate.str().c_str());
 }
 
-void calculate_perspective(GLfloat time_val, float aspect_ratio, Shader &shader_program)
+void calculate_perspective(GLfloat time_val, float aspect_ratio, std::vector<Shader> shaders)
 {
-    glm::vec3 cameraPos = glm::vec3(cos(time_val) * 6., 1., sin(time_val) * 6.);
+    glm::vec3 cameraPos = glm::vec3(
+        cos(time_val * .1) * cos(time_val) * 6.,
+        glm::abs(sin(time_val * .1)) * 6. + .5,
+        cos(time_val * .1) * sin(time_val) * 6.);
 
     glm::vec3 cameraTarget = glm::vec3(0.0f, 2.0f, 0.0f);
 
@@ -139,17 +154,21 @@ void calculate_perspective(GLfloat time_val, float aspect_ratio, Shader &shader_
 
     struct coord_system coords = make_coord_system(near_plane, far_plane, cameraPos, cameraTarget, cameraUp, aspect_ratio);
 
-    int model_mat_loc = glGetUniformLocation(shader_program.get_id(), "model");
-    int view_mat_loc = glGetUniformLocation(shader_program.get_id(), "view");
-    int proj_mat_loc = glGetUniformLocation(shader_program.get_id(), "proj");
+    for (auto shader : shaders)
+    {
+        auto shader_id = shader.get_id();
 
-    glUniformMatrix4fv(model_mat_loc, 1, GL_FALSE, glm::value_ptr(coords.model));
-    glUniformMatrix4fv(view_mat_loc, 1, GL_FALSE, glm::value_ptr(coords.view));
-    glUniformMatrix4fv(proj_mat_loc, 1, GL_FALSE, glm::value_ptr(coords.proj));
+        int model_mat_loc = glGetUniformLocation(shader_id, "model");
+        int view_mat_loc = glGetUniformLocation(shader_id, "view");
+        int proj_mat_loc = glGetUniformLocation(shader_id, "proj");
 
-    int camera_pos_vec_loc = glGetUniformLocation(shader_program.get_id(), "camera_pos");
+        glUniformMatrix4fv(model_mat_loc, 1, GL_FALSE, glm::value_ptr(coords.model));
+        glUniformMatrix4fv(view_mat_loc, 1, GL_FALSE, glm::value_ptr(coords.view));
+        glUniformMatrix4fv(proj_mat_loc, 1, GL_FALSE, glm::value_ptr(coords.proj));
 
-    glUniform3fv(camera_pos_vec_loc, 1, glm::value_ptr(cameraPos));
+        int camera_pos_vec_loc = glGetUniformLocation(shader_id, "camera_pos");
+        glUniform3fv(camera_pos_vec_loc, 1, glm::value_ptr(cameraPos));
+    }
 }
 
 void processInput(GLFWwindow *window)
