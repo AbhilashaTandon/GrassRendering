@@ -5,26 +5,17 @@
 #include "blade.h"
 #include "perspective.h"
 #include "solid.h"
+#include "random.h"
 
 #include <iostream>
 #include <iomanip>
 #include <string>
 #include <sstream>
 #include <iomanip>
-
-#include <glm/gtc/type_ptr.hpp>
-
 #include <random>
 
-typedef std::mt19937 MyRNG; // the Mersenne Twister with a popular choice of parameters
-uint32_t seed_val;          // populate somehow
-
-MyRNG rng; // e.g. keep one global instance (per thread)
-
-void initialize()
-{
-    rng.seed(seed_val);
-}
+#include <glm/gtc/type_ptr.hpp>
+#include "main.h"
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -35,8 +26,6 @@ void framebuffer_size_callback(GLFWwindow *window, int width, int height);
 int main()
 {
     initialize();
-
-    std::normal_distribution<double> rand_shift(0., .05);
 
     // glfw: initialize and configure
     // ------------------------------
