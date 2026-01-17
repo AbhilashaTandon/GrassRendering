@@ -1,10 +1,16 @@
 #version 330 core
-layout (location = 0) in vec3 aPos;
-out vec3 pos;
+layout (location = 0) in vec4 aPos;
+out vec4 pos;
+
+uniform float time;
+uniform mat4 model;
+uniform mat4 view;
+uniform mat4 proj;
+uniform vec3 camera_pos;
 
 
 void main()
 {
-    pos = aPos;
-    gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
+    pos = proj * view * model * aPos;
+    gl_Position = pos;
 }
