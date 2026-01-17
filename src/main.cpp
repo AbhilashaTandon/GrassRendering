@@ -1,7 +1,7 @@
 #include "shader.h"
 #include "vertex_buffer.h"
 #include "index_buffer.h"
-#include "error.h"
+#include "opengl_error.h"
 #include "blade.h"
 #include "perspective.h"
 #include "solid.h"

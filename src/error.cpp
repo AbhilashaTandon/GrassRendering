@@ -1,4 +1,4 @@
-#include "error.h"
+#include "opengl_error.h"
 #include "gl_lib.h"
 #include <iostream>
 

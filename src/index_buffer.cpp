@@ -1,5 +1,5 @@
 #include "index_buffer.h"
-#include "error.h"
+#include "opengl_error.h"
 #include "gl_lib.h"
 
 IndexBuffer::IndexBuffer(const unsigned int *data, unsigned int count)

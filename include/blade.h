@@ -2,7 +2,7 @@
 #define BLADE_H
 
 #include <gl_lib.h>
-#include "error.h"
+#include "opengl_error.h"
 #include "vertex_buffer.h"
 #include "index_buffer.h"
 
