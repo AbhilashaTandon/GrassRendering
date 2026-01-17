@@ -40,9 +40,10 @@ Blade::Blade(glm::vec3 origin)
     }
 }
 
-void Blade::render()
+void Blade::render(const Shader s)
 {
-    // TODO: add a method like this for the solid class
+    s.apply();
+
     unsigned int vao;
     GLCheckError(glGenVertexArrays(1, &vao));
     GLCheckError(glBindVertexArray(vao));

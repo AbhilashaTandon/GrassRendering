@@ -5,6 +5,7 @@
 #include "opengl_error.h"
 #include "vertex_buffer.h"
 #include "index_buffer.h"
+#include "shader.h"
 
 // hyperparameters for grass blades
 #define NUM_QUADS_PER_BLADE 4
@@ -25,7 +26,7 @@ public:
         return this->indices;
     }
 
-    void render();
+    void render(const Shader s);
 
 private:
     glm::vec3 particle_vel; // we generate blades of grass with a particle system, starting a particle at the ground and letting it move under the influence of gravity

@@ -322,3 +322,30 @@ Solid::Solid(Solid a, Solid b)
 		this->normals.push_back(b_normal);
 	}
 }
+
+void Solid::render(const Shader s, bool use_normals) const
+{
+	s.apply();
+	// TODO: add system to send normals to gpu
+	unsigned int vao;
+	GLCheckError(glGenVertexArrays(1, &vao));
+	GLCheckError(glBindVertexArray(vao));
+
+	std::vector<float> vertices{};
+
+	for (auto point : points)
+	{
+		vertices.push_back(point.x);
+		vertices.push_back(point.y);
+		vertices.push_back(point.z);
+	}
+
+	VertexBuffer vb(vertices.data(), vertices.size() * sizeof(vertices[0]));
+
+	GLCheckError(glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void *)0));
+	GLCheckError(glEnableVertexAttribArray(0));
+
+	IndexBuffer ib = IndexBuffer(indices.data(), indices.size());
+
+	glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
+}
